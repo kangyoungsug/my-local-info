@@ -148,7 +148,7 @@ function BrandMark() {
 function InfoCard({ item }: { item: LocalInfoItem }) {
   const isEvent = item.category === "행사";
   const periodLabel = formatShortPeriod(item.startDate, item.endDate);
-  const detailHref = `/info/${item.id}/`;
+  const detailHref = "/blog/";
 
   return (
     <Link
@@ -313,19 +313,25 @@ export default function Home() {
             <span>성남시 생활 정보</span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <a
               href="#events"
-              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-[#F3EEFF] hover:text-[#6D28D9]"
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-[#F3EEFF] hover:text-[#6D28D9] sm:px-3.5"
             >
               행사·축제
             </a>
             <a
               href="#benefits"
-              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-[#E6F6F8] hover:text-[#0B6F79]"
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-[#E6F6F8] hover:text-[#0B6F79] sm:px-3.5"
             >
               지원금·혜택
             </a>
+            <Link
+              href="/blog/"
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-[#EBF3FF] hover:text-[#1D56B8] sm:px-3.5"
+            >
+              블로그
+            </Link>
           </div>
         </div>
       </nav>
