@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdBanner } from "@/components/AdBanner";
 import {
   formatKoreanDate,
   formatPeriodText,
@@ -297,8 +298,39 @@ export default function Home() {
   const events = data.items.filter((item) => item.category === "행사");
   const benefits = data.items.filter((item) => item.category === "혜택");
 
+  const structuredData = [
+    ...events.map((item) => ({
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: item.name,
+      startDate: item.startDate,
+      endDate: item.endDate,
+      location: {
+        "@type": "Place",
+        name: item.location,
+      },
+      description: item.summary,
+    })),
+    ...benefits.map((item) => ({
+      "@context": "https://schema.org",
+      "@type": "GovernmentService",
+      name: item.name,
+      description: item.summary,
+      provider: {
+        "@type": "GovernmentOrganization",
+        name: item.name.startsWith("경기도") ? "경기도" : data.region,
+      },
+    })),
+  ];
+
   return (
     <div className="flex min-h-screen flex-col text-[#0F172A]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* 상단 고정 글래스 내비게이션 */}
       <nav
         aria-label="상단 메뉴"
@@ -331,6 +363,12 @@ export default function Home() {
               className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-[#EBF3FF] hover:text-[#1D56B8] sm:px-3.5"
             >
               블로그
+            </Link>
+            <Link
+              href="/about/"
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-[#EBF3FF] hover:text-[#1D56B8] sm:px-3.5"
+            >
+              소개
             </Link>
           </div>
         </div>
@@ -476,6 +514,8 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        <AdBanner />
 
         {/* 지원금/혜택 정보 */}
         <section

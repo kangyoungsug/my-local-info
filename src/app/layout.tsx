@@ -1,10 +1,49 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+const SITE_URL = "https://my-local-info-a8e.pages.dev";
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "성남시 생활 정보",
+  url: `${SITE_URL}/`,
+  description: "성남시 주민을 위한 지역 행사, 축제, 지원금, 혜택 정보",
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "홈",
+      item: `${SITE_URL}/`,
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "블로그",
+      item: `${SITE_URL}/blog/`,
+    },
+  ],
+};
+
 export const metadata: Metadata = {
-  title: "성남시 생활 정보 | 우리 동네 행사·축제 및 지원금 안내",
+  metadataBase: new URL(SITE_URL),
+  title: "성남시 생활 정보 | 행사·혜택·지원금 안내",
   description:
-    "성남시의 이번 달 행사·축제와 청년·출산 지원금 혜택을 한눈에 확인하는 우리 동네 생활 정보 웹사이트입니다.",
+    "성남시 주민을 위한 지역 행사, 축제, 지원금, 혜택 정보를 매일 업데이트합니다.",
+  openGraph: {
+    title: "성남시 생활 정보 | 행사·혜택·지원금 안내",
+    description:
+      "성남시 주민을 위한 지역 행사, 축제, 지원금, 혜택 정보를 매일 업데이트합니다.",
+    url: `${SITE_URL}/`,
+    siteName: "성남시 생활 정보",
+    locale: "ko_KR",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -12,6 +51,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const adsenseId = process.env.NEXT_PUBLIC_ADSENSE_ID?.trim() ?? "";
+  const isAdsenseConfigured =
+    adsenseId.length > 0 && adsenseId !== "나중에_입력";
+
   return (
     <html lang="ko" data-scroll-behavior="smooth" className="h-full antialiased">
       <head>
@@ -20,8 +63,27 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
+        {isAdsenseConfigured && (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseId)}`}
+            crossOrigin="anonymous"
+          />
+        )}
       </head>
       <body className="min-h-full flex flex-col text-[#0F172A]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         {children}
       </body>
     </html>

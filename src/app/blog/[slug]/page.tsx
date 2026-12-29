@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { AdBanner } from "@/components/AdBanner";
 import { formatKoreanDate, getLocalInfoData } from "@/lib/local-info";
 import { getAllPosts, getPostBySlug } from "@/lib/posts";
 
@@ -35,9 +36,23 @@ export async function generateMetadata({
     };
   }
 
+  const postUrl = `/blog/${encodeURIComponent(post.slug)}/`;
+
   return {
     title: `${post.title} | 성남시 생활 정보 블로그`,
     description: post.summary,
+    alternates: {
+      canonical: postUrl,
+    },
+    openGraph: {
+      title: post.title,
+      description: post.summary,
+      url: postUrl,
+      siteName: "성남시 생활 정보",
+      locale: "ko_KR",
+      type: "article",
+      ...(post.date ? { publishedTime: post.date } : {}),
+    },
   };
 }
 
@@ -134,8 +149,80 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
+  const matchedItem = data.items.find(
+    (entry) =>
+      entry.name &&
+      (post.title.includes(entry.name) || post.content.includes(entry.name))
+  );
+  const sourceLink =
+    matchedItem?.link && matchedItem.link.trim() !== ""
+      ? matchedItem.link.trim()
+      : "https://www.data.go.kr";
+  const isSourceExternal = /^https?:\/\//.test(sourceLink);
+  const lastUpdatedDate = post.date || data.lastUpdated;
+  const siteUrl = "https://my-local-info-a8e.pages.dev";
+  const postCanonicalUrl = `${siteUrl}/blog/${encodeURIComponent(post.slug)}/`;
+
+  const blogPostingJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    datePublished: post.date || undefined,
+    dateModified: lastUpdatedDate || undefined,
+    description: post.summary,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": postCanonicalUrl,
+    },
+    author: {
+      "@type": "Organization",
+      name: "성남시 생활 정보",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "성남시 생활 정보",
+    },
+  };
+
+  const postBreadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "홈",
+        item: `${siteUrl}/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "블로그",
+        item: `${siteUrl}/blog/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: post.title,
+        item: postCanonicalUrl,
+      },
+    ],
+  };
+
   return (
     <div className="flex min-h-screen flex-col text-[#0F172A]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(blogPostingJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(postBreadcrumbJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* 상단 고정 글래스 내비게이션 */}
       <nav
         aria-label="상단 메뉴"
@@ -156,6 +243,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               className="rounded-full bg-[#EBF3FF] px-3 py-1.5 text-sm font-semibold text-[#1D56B8] ring-1 ring-inset ring-[#C6DDFC] sm:px-3.5"
             >
               블로그
+            </Link>
+            <Link
+              href="/about/"
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-[#EBF3FF] hover:text-[#1D56B8] sm:px-3.5"
+            >
+              소개
             </Link>
             <Link
               href="/"
@@ -197,6 +290,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 <CalendarIcon className="h-3.5 w-3.5 text-[#1D63DC]" />
                 {formatKoreanDate(post.date)}
               </time>
+            )}
+            {lastUpdatedDate && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4E3F3] bg-white/85 px-3.5 py-1.5 text-xs font-semibold tabular-nums text-[#334155] shadow-sm backdrop-blur-sm">
+                <span
+                  className="h-2 w-2 rounded-full bg-[#10B981]"
+                  aria-hidden="true"
+                />
+                최종 업데이트: {lastUpdatedDate}
+              </span>
             )}
           </div>
 
@@ -240,7 +342,43 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               </ReactMarkdown>
             </div>
 
-            <div className="mt-10 border-t border-slate-100 pt-7">
+            <AdBanner className="mt-8" />
+
+            {/* 원문 출처 링크 영역 */}
+            <section
+              aria-labelledby="source-reference-heading"
+              className="mt-10 rounded-2xl border border-[#D7E6F6] bg-[#F4F8FD] p-5"
+            >
+              <h2
+                id="source-reference-heading"
+                className="text-sm font-bold text-[#0F172A]"
+              >
+                원문 출처
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                {matchedItem ? `${matchedItem.name} · ` : ""}
+                <a
+                  href={sourceLink}
+                  target={isSourceExternal ? "_blank" : undefined}
+                  rel={isSourceExternal ? "noopener noreferrer" : undefined}
+                  className="font-semibold text-[#1D56B8] underline decoration-[#9BC0F0] underline-offset-4 hover:text-[#154391]"
+                >
+                  {sourceLink === "#"
+                    ? "원문 링크 준비 중 (공공데이터포털 기반)"
+                    : sourceLink}
+                </a>
+              </p>
+            </section>
+
+            {/* AI 생성 정보 공개 안내 */}
+            <aside className="mt-4 rounded-2xl border border-[#E7DDFC] bg-[#F8F5FF] p-5 text-sm leading-relaxed text-[#475569]">
+              <p>
+                이 글은 공공데이터포털(data.go.kr)의 정보를 바탕으로 AI가
+                작성하였습니다. 정확한 내용은 원문 링크를 통해 확인해주세요.
+              </p>
+            </aside>
+
+            <div className="mt-8 border-t border-slate-100 pt-7">
               <Link
                 href="/blog/"
                 className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-[#334155] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#BFD6F6] hover:bg-[#F4F8FD] hover:text-[#1D56B8]"

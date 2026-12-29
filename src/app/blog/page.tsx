@@ -111,6 +111,12 @@ export default function BlogListPage() {
             >
               블로그
             </Link>
+            <Link
+              href="/about/"
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-[#EBF3FF] hover:text-[#1D56B8] sm:px-3.5"
+            >
+              소개
+            </Link>
           </div>
         </div>
       </nav>
