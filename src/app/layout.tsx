@@ -54,6 +54,8 @@ export default function RootLayout({
   const adsenseId = process.env.NEXT_PUBLIC_ADSENSE_ID?.trim() ?? "";
   const isAdsenseConfigured =
     adsenseId.length > 0 && adsenseId !== "나중에_입력";
+  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim() ?? "";
+  const isGaConfigured = gaId.length > 0 && gaId !== "나중에_입력";
 
   return (
     <html lang="ko" data-scroll-behavior="smooth" className="h-full antialiased">
@@ -69,6 +71,19 @@ export default function RootLayout({
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseId)}`}
             crossOrigin="anonymous"
           />
+        )}
+        {isGaConfigured && (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`}
+            />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', ${JSON.stringify(gaId)});`,
+              }}
+            />
+          </>
         )}
       </head>
       <body className="min-h-full flex flex-col text-[#0F172A]">
